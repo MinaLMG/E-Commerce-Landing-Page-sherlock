@@ -1,62 +1,50 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
-import { register, login, getProfile } from '../controllers/authController';
-import { authenticate } from '../middleware/auth';
+import { subscribe, unsubscribe, getSubscribers } from '../controllers/newsletterController';
+import { authenticate, requireAdmin } from '../middleware/auth';
+import { newsletterRateLimiter } from '../middleware/rateLimiters';
 
 const router = Router();
 
 /**
- * @route   POST /api/auth/register
- * @desc    Register a new user
+ * @route   POST /api/newsletter/subscribe
+ * @desc    Subscribe to newsletter
  * @access  Public
  */
 router.post(
-  '/register',
+  '/subscribe',
+  newsletterRateLimiter,
   [
     body('email')
       .isEmail()
       .withMessage('Please provide a valid email address')
       .normalizeEmail(),
-    body('password')
-      .isLength({ min: 6 })
-      .withMessage('Password must be at least 6 characters long'),
-    body('firstName')
-      .trim()
-      .notEmpty()
-      .withMessage('First name is required'),
-    body('lastName')
-      .trim()
-      .notEmpty()
-      .withMessage('Last name is required'),
   ],
-  register
+  subscribe
 );
 
 /**
- * @route   POST /api/auth/login
- * @desc    Login user
+ * @route   POST /api/newsletter/unsubscribe
+ * @desc    Unsubscribe from newsletter
  * @access  Public
  */
 router.post(
-  '/login',
+  '/unsubscribe',
+  newsletterRateLimiter,
   [
     body('email')
       .isEmail()
       .withMessage('Please provide a valid email address')
       .normalizeEmail(),
-    body('password')
-      .notEmpty()
-      .withMessage('Password is required'),
   ],
-  login
+  unsubscribe
 );
 
 /**
- * @route   GET /api/auth/profile
- * @desc    Get current user profile
- * @access  Private
+ * @route   GET /api/newsletter/subscribers
+ * @desc    Get all newsletter subscribers
+ * @access  Private/Admin
  */
-router.get('/profile', authenticate, getProfile);
+router.get('/subscribers', authenticate, requireAdmin, getSubscribers);
 
 export default router;
-
