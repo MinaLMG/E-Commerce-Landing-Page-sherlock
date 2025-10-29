@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { User } from '../models/User';
 import { generateToken } from '../utils/jwt';
 import { validationResult } from 'express-validator';
-
+import jwt from 'jsonwebtoken';
 /**
  * Register a new user
  */
@@ -110,11 +110,10 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     }
 
     // Generate JWT token
-    const token = generateToken({
-      userId: user._id.toString(),
-      email: user.email,
-      role: user.role,
-    });
+    const token = jwt.sign(
+  { userId: user._id.toString() },
+  process.env.JWT_SECRET!
+);
 
     res.status(200).json({
       success: true,
@@ -178,4 +177,3 @@ export const getProfile = async (req: Request, res: Response): Promise<void> => 
     });
   }
 };
-
